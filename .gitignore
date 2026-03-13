@@ -21,4 +21,4 @@ venv
 docs.zip
 archive.zip
 /migrations/*.pyc
-/migrations/__pycache__/
+/app/db/migrations/__pycache__/
