@@ -10,7 +10,7 @@ router = APIRouter()
 
 @router.get('/currency')
 async def get_all_currency_data(ticker:Annotated[str,Query(pattern='^[a-zA-Z_]+$')]) -> CurrencyFullDataSchema:
-    result = DbQueries.get_currency_fulldata(ticker)
+    result = DbQueries.get_currency_full_data(ticker)
     if not result:
         raise HTTPException(status_code=404, detail='object not found in base')
     return result
