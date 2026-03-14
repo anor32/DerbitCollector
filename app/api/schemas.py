@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class CurrencyPostSchema(BaseModel):
@@ -10,6 +10,7 @@ class CurrencyPostSchema(BaseModel):
 class CurrencyGetSchema(CurrencyPostSchema):
     id: int
 
+    model_config = ConfigDict(from_attributes=True)
 class CurrencyFullDataSchema(BaseModel):
      currencies :list[CurrencyGetSchema]
 
