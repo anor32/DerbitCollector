@@ -20,8 +20,8 @@ def _get_start_engine():
     load_dotenv()
     server_url = (f"postgresql://{os.getenv('POSTGRESQL_USER')}"
                   f":{os.getenv('POSTGRESQL_PASSWORD')}"
-                  f"@localhost"
-                  f":5432"
+                  f"@{os.getenv('POSTGRESQL_HOST')}:"
+                  f"{os.getenv('POSTGRESQL_PORT')}"
                   f"/postgres")
     server_engine = create_engine(server_url, isolation_level="AUTOCOMMIT")
     return server_engine
