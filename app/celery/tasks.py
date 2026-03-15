@@ -1,10 +1,11 @@
 from celery import Celery
 
 from app.celery.price_monitoring import PriceMonitor
+from app.settings.config import REDIS_PORT, REDIS_HOST
 
 app = Celery(
     'app.celery.tasks',
-    broker='redis://localhost:6379/0',
+    broker=f'redis://{REDIS_HOST}:{REDIS_PORT}/0',
 
 )
 app.conf.beat_schedule ={
