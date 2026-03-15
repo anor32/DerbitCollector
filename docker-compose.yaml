@@ -1,0 +1,62 @@
+services:
+  redis:
+    image: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17
+    container_name: DerBitDB
+    environment:
+      POSTGRES_USER: ${POSTGRESQL_USER}
+      POSTGRES_PASSWORD: ${POSTGRESQL_PASSWORD}
+      POSTGRES_DB: ${POSTGRESQL_DATABASE}
+
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRESQL_USER} -d ${POSTGRESQL_DATABASE}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: always
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+  app:
+
+    build: .
+    tty: true
+    image: app_derbit
+    container_name: DerBitApp
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      POSTGRESQL_HOST: 'postgres'
+      POSTGRESQL_PORT: '5432'
+      POSTGRESQL_USER: ${POSTGRESQL_USER}
+      POSTGRESQL_PASSWORD: ${POSTGRESQL_PASSWORD}
+      POSTGRESQL_DATABASE: ${POSTGRESQL_DATABASE}
+      REDIS_HOST: 'redis'
+      REDIS_PORT: '6379'
+    command: >
+      bash -c "python -m app.commands.manage_db -op create &&
+      alembic upgrade head &&
+     
+      celery -A app.celery.tasks beat --loglevel=info &
+      celery -A app.celery.tasks worker --loglevel=info  &
+      uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload 
+      "
+
+    ports:
+      - '127.0.0.1:8000:8000'
+
+volumes:
+  postgres_data:
+  redis_data:
