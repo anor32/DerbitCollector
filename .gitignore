@@ -22,3 +22,4 @@ docs.zip
 archive.zip
 /migrations/*.pyc
 /app/db/migrations/__pycache__/
+celerybeat-schedule
