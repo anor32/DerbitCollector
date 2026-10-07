@@ -1,7 +1,11 @@
 from sqlalchemy import Select
 
-from app.api.schemas import CurrencyPostSchema, CurrencyGetSchema, CurrencyFullDataSchema, \
-    CurrencyPricesSchema
+from app.api.schemas import (
+    CurrencyPostSchema,
+    CurrencyGetSchema,
+    CurrencyFullDataSchema,
+    CurrencyPricesSchema,
+)
 from app.db.models import Currency
 from app.settings.db_conn import Session
 
@@ -17,7 +21,9 @@ class DbQueries:
     @staticmethod
     def get_currency_full_data(ticker: str) -> CurrencyFullDataSchema | None:
         with Session() as session:
-            objects = session.scalars(Select(Currency).where(Currency.ticker == ticker)).all()
+            objects = session.scalars(
+                Select(Currency).where(Currency.ticker == ticker)
+            ).all()
             currencies = []
             for currency in objects:
                 schema = CurrencyGetSchema.model_validate(currency)
@@ -32,19 +38,25 @@ class DbQueries:
             last_price = session.scalar(
                 Select(Currency)
                 .where(Currency.ticker == ticker)
-                .order_by(Currency.timestamp.desc()).limit(1))
+                .order_by(Currency.timestamp.desc())
+                .limit(1)
+            )
             if last_price:
                 schema = CurrencyGetSchema.model_validate(last_price)
                 return schema
             return None
 
     @staticmethod
-    def get_price_currency(ticker: str, from_date: int, to_date: int) -> CurrencyPricesSchema | None:
+    def get_price_currency(
+        ticker: str, from_date: int, to_date: int
+    ) -> CurrencyPricesSchema | None:
         with Session() as session:
-            objects = session.scalars(Select(Currency)
-                                      .where(Currency.ticker == ticker)
-                                      .where(Currency.timestamp.between(from_date, to_date)).order_by(
-                Currency.timestamp)).all()
+            objects = session.scalars(
+                Select(Currency)
+                .where(Currency.ticker == ticker)
+                .where(Currency.timestamp.between(from_date, to_date))
+                .order_by(Currency.timestamp)
+            ).all()
             prices = []
 
             for currency in objects:
