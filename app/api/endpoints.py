@@ -30,9 +30,7 @@ async def get_last_date(ticker: Annotated[str, Query(pattern="^[a-zA-Z_]+$")]):
 async def get_currency_prices(
     ticker: Annotated[str, Query(pattern="^[a-zA-Z_]+$")], from_date: int, to_date: int
 ) -> CurrencyPricesSchema:
-    result = DbQueries.get_price_currency(
-        ticker=ticker, from_date=from_date, to_date=to_date
-    )
+    result = DbQueries.get_price_currency(ticker=ticker, from_date=from_date, to_date=to_date)
     if not result:
         raise HTTPException(status_code=404, detail="object not found in base")
     return result

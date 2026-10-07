@@ -21,9 +21,7 @@ class DbQueries:
     @staticmethod
     def get_currency_full_data(ticker: str) -> CurrencyFullDataSchema | None:
         with Session() as session:
-            objects = session.scalars(
-                Select(Currency).where(Currency.ticker == ticker)
-            ).all()
+            objects = session.scalars(Select(Currency).where(Currency.ticker == ticker)).all()
             currencies = []
             for currency in objects:
                 schema = CurrencyGetSchema.model_validate(currency)
